@@ -52,6 +52,7 @@ val PREFERENCE_KEY_LABELS: Map<String, Int> =
         "pubQos" to R.string.preferencesPubQos,
         "pubRetain" to R.string.preferencesPubRetain,
         "pubTopicBase" to R.string.preferencesPubTopicBase,
+        "publishCellSignal" to R.string.preferencesPublishCellSignal,
         "publishLocationOnConnect" to R.string.preferencesRepublishOnReconnect,
         "regionTransitionDwellSeconds" to R.string.preferencesRegionTransitionDwellSeconds,
         "remoteConfiguration" to R.string.preferencesRemoteConfiguration,

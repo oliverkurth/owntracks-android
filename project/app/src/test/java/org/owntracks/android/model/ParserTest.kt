@@ -223,6 +223,37 @@ class ParserTest {
     assertEquals(123456789L, jsonElement["tst"]?.jsonPrimitive?.long)
     assertEquals(1, jsonElement["vac"]?.jsonPrimitive?.int)
     assertEquals(5, jsonElement["vel"]?.jsonPrimitive?.int)
+    assertFalse(jsonElement.containsKey("cellsig"))
+    assertFalse(jsonElement.containsKey("celllvl"))
+    assertFalse(jsonElement.containsKey("cellop"))
+  }
+
+  @Test
+  fun `Parser serializes cellular signal strength when present`() {
+    val parser = Parser(encryptionProvider)
+    val input =
+        MessageLocation(MessageCreatedAtNow(FakeFixedClock())).apply {
+          cellSignalDbm = -97
+          cellSignalLevel = 2
+          cellOperator = "310260"
+        }
+    val jsonElement = json.parseToJsonElement(input.toJson(parser)!!).jsonObject
+    assertEquals(-97, jsonElement["cellsig"]?.jsonPrimitive?.int)
+    assertEquals(2, jsonElement["celllvl"]?.jsonPrimitive?.int)
+    assertEquals("310260", jsonElement["cellop"]?.jsonPrimitive?.content)
+  }
+
+  @Test
+  fun `Parser can deserialize a location message with cellular signal strength`() {
+    val parser = Parser(encryptionProvider)
+    val message =
+        parser.fromJson(
+            ("""{"_type":"location","tst":1,"lat":1.0,"lon":2.0,"tid":"ab","cellsig":-97,"celllvl":2,"cellop":"310260"}""")
+                .toByteArray(),
+        ) as MessageLocation
+    assertEquals(-97, message.cellSignalDbm)
+    assertEquals(2, message.cellSignalLevel)
+    assertEquals("310260", message.cellOperator)
   }
 
   @Test

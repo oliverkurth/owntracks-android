@@ -281,6 +281,13 @@ constructor(
                 battery = deviceMetricsProvider.batteryLevel
                 batteryStatus = deviceMetricsProvider.batteryStatus
                 conn = deviceMetricsProvider.connectionType.value
+                if (preferences.publishCellSignal) {
+                  cellOperator = deviceMetricsProvider.cellOperator
+                  deviceMetricsProvider.cellSignal?.let {
+                    cellSignalLevel = it.level
+                    cellSignalDbm = it.dbm
+                  }
+                }
                 monitoringMode = preferences.monitoring
                 source = location.provider
               }

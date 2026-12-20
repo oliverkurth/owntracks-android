@@ -110,6 +110,21 @@ open class MessageLocation(
 
   var conn: String? = null
 
+  /**
+   * Cellular signal strength in dBm when the message was created, if known (Android 10 or later).
+   * Not in the spec.
+   */
+  @SerialName("cellsig") var cellSignalDbm: Int? = null
+
+  /** Android's coarse cellular signal level, 0 (none) to 4 (great), if known. Not in the spec. */
+  @SerialName("celllvl") var cellSignalLevel: Int? = null
+
+  /**
+   * MCC+MNC of the cellular network the phone was attached to when the message was created. Empty
+   * if there was no service. Not in the spec.
+   */
+  @SerialName("cellop") var cellOperator: String? = null
+
   @SerialName("inregions") var inregions: List<String>? = null
 
   @SerialName("BSSID") var bssid: String? = null

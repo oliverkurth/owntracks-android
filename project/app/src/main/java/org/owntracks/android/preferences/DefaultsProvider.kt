@@ -65,6 +65,7 @@ interface DefaultsProvider {
       Preferences::pubRetain -> true
       Preferences::pubTopicBase -> "owntracks/%u/%d"
       Preferences::publishLocationOnConnect -> false
+      Preferences::publishCellSignal -> false
       Preferences::cmd -> true
       Preferences::regionTransitionDwellSeconds -> DEFAULT_REGION_TRANSITION_DWELL_SECONDS
       Preferences::remoteConfiguration -> false

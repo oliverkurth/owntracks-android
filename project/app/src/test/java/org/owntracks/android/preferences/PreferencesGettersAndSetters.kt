@@ -264,6 +264,7 @@ class PreferencesGettersAndSetters(private val parameter: Parameter) {
               Parameter("cmd", true, Boolean::class, false),
               Parameter("remoteConfiguration", true, Boolean::class, false),
               Parameter("publishLocationOnConnect", true, Boolean::class, false),
+              Parameter("publishCellSignal", true, Boolean::class, false),
               Parameter("sub", true, Boolean::class, false),
               Parameter(
                   "subQos",

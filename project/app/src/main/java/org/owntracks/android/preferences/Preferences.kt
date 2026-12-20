@@ -322,6 +322,8 @@ constructor(
 
   @Preference var publishLocationOnConnect: Boolean by preferencesStore
 
+  @Preference var publishCellSignal: Boolean by preferencesStore
+
   @Preference var cmd: Boolean by preferencesStore
 
   // Seconds a software-detected region transition candidate must persist before being committed.

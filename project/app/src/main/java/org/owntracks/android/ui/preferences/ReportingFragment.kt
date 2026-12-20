@@ -22,6 +22,12 @@ class ReportingFragment : ComposePreferenceFragment(R.string.preferencesReportin
           R.string.preferencesRepublishOnReconnect,
           R.string.preferencesRepublishOnReconnectSummary,
       )
+      SwitchPreference(
+          preferences,
+          Preferences::publishCellSignal,
+          R.string.preferencesPublishCellSignal,
+          R.string.preferencesPublishCellSignalSummary,
+      )
     }
   }
 }

@@ -10,6 +10,7 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.PackageManagerCompat
 import androidx.core.content.UnusedAppRestrictionsConstants.DISABLED
@@ -71,6 +72,59 @@ internal constructor(@param:ApplicationContext private val context: Context) {
         }
       } ?: MessageLocation.ConnectionType.OFFLINE
     }
+
+  /** Cellular signal quality as the radio reports it, independent of the active network. */
+  data class CellSignal(
+      /** Android's coarse bar level, 0 (none) to 4 (great). */
+      val level: Int,
+      /**
+       * Signal strength in dBm of the strongest reported cell, if the radio provides one. Needs
+       * Android 10 or later.
+       */
+      val dbm: Int?,
+  )
+
+  /**
+   * The current cellular signal, or null if it can't be read: no telephony hardware, Android older
+   * than 9, or the platform refusing access. Note this says the radio link exists, not that data
+   * flows over it.
+   */
+  val cellSignal: CellSignal?
+    get() {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+      return try {
+        val telephonyManager =
+            context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        telephonyManager?.signalStrength?.let { signal ->
+          CellSignal(
+              signal.level,
+              // getCellSignalStrengths() only exists from Android 10
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                signal.cellSignalStrengths.map { it.dbm }.filter { it != Int.MAX_VALUE }.maxOrNull()
+              } else {
+                null
+              },
+          )
+        }
+      } catch (e: SecurityException) {
+        Timber.w(e, "Not allowed to read cellular signal strength")
+        null
+      }
+    }
+
+  /**
+   * MCC+MNC of the network the phone is currently attached to (e.g. "310260"), which follows
+   * roaming. Empty when there is no service; null if telephony is unavailable or access is refused.
+   */
+  val cellOperator: String?
+    get() =
+        try {
+          (context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)
+              ?.networkOperator
+        } catch (e: SecurityException) {
+          Timber.w(e, "Not allowed to read cellular network operator")
+          null
+        }
 
   val powerSave: Int
     get() {
