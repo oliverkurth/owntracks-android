@@ -1,5 +1,6 @@
 package org.owntracks.android.support
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -7,8 +8,11 @@ import android.net.NetworkCapabilities
 import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
 import android.net.NetworkCapabilities.TRANSPORT_CELLULAR
 import android.net.NetworkCapabilities.TRANSPORT_WIFI
+import android.provider.Settings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
+import org.mockito.Mockito.mockStatic
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.owntracks.android.model.messages.MessageLocation
@@ -100,5 +104,21 @@ internal class DeviceMetricsProviderTest {
         MessageLocation.ConnectionType.OFFLINE,
         DeviceMetricsProvider(mockContext).connectionType,
     )
+  }
+
+  @Test
+  fun `given airplane mode is on, when reading cell data then nothing is returned`() {
+    val contentResolver: ContentResolver = mock {}
+    val mockContext: Context = mock { on { getContentResolver() } doReturn contentResolver }
+    mockStatic(Settings.Global::class.java).use { settings ->
+      settings
+          .`when`<Int> {
+            Settings.Global.getInt(contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0)
+          }
+          .thenReturn(1)
+      val provider = DeviceMetricsProvider(mockContext)
+      assertNull(provider.cellSignal)
+      assertNull(provider.cellOperator)
+    }
   }
 }

@@ -10,6 +10,7 @@ import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import android.provider.Settings
 import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.PackageManagerCompat
@@ -84,14 +85,19 @@ internal constructor(@param:ApplicationContext private val context: Context) {
       val dbm: Int?,
   )
 
+  /** The radio still hands out cached values in airplane mode, so they mustn't be reported. */
+  private val isAirplaneModeOn: Boolean
+    get() =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+
   /**
-   * The current cellular signal, or null if it can't be read: no telephony hardware, Android older
-   * than 9, or the platform refusing access. Note this says the radio link exists, not that data
-   * flows over it.
+   * The current cellular signal, or null if it can't be read: airplane mode, no telephony hardware,
+   * Android older than 9, or the platform refusing access. Note this says the radio link exists,
+   * not that data flows over it.
    */
   val cellSignal: CellSignal?
     get() {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || isAirplaneModeOn) return null
       return try {
         val telephonyManager =
             context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
@@ -114,17 +120,19 @@ internal constructor(@param:ApplicationContext private val context: Context) {
 
   /**
    * MCC+MNC of the network the phone is currently attached to (e.g. "310260"), which follows
-   * roaming. Empty when there is no service; null if telephony is unavailable or access is refused.
+   * roaming. Empty when there is no service; null in airplane mode, or if telephony is unavailable
+   * or access is refused.
    */
   val cellOperator: String?
-    get() =
-        try {
-          (context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)
-              ?.networkOperator
-        } catch (e: SecurityException) {
-          Timber.w(e, "Not allowed to read cellular network operator")
-          null
-        }
+    get() {
+      if (isAirplaneModeOn) return null
+      return try {
+        (context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.networkOperator
+      } catch (e: SecurityException) {
+        Timber.w(e, "Not allowed to read cellular network operator")
+        null
+      }
+    }
 
   val powerSave: Int
     get() {
